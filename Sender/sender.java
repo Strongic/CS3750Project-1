@@ -5,6 +5,9 @@ Objective: Calculate SHA256 (Kxy || M || Kxy), AES-En Kxy(M), and AES-En Kxy+(M)
 First:
     - Generate AES session key (Kxy) -> Symmetric key (one key used by both parties)
         - This key will be written to the start and end of message (Kxy||M||Kxy)
+
+
+
     
 Second:
     - Open input from user for message
