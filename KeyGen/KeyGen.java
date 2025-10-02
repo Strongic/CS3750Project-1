@@ -61,9 +61,10 @@ public class KeyGen {
         symmetricKey = scan.nextLine();
 
         if (symmetricKey.length() == 16 ) {
+          System.out.println("Symmetric key loaded successfully. Program Finished.");
           break;
         } else {
-          System.out.println("Error: Key must be exactly 16 characters! Try again \n");
+          System.out.println("Error: Key must be exactly 16 characters! Try again. \n");
         }
       }
 
@@ -104,20 +105,7 @@ public class KeyGen {
     oout.writeObject(exp); 
 
     }
-
-
- /*dont think we need a try catch block like this that was given in the RSAConfidentiality.java since the method already throws IOException */
-    // try {
-    //   oout.writeObject(mod);
-    //   oout.writeObject(exp);
-    // } catch (Exception e) {
-    //   throw new IOException("Unexpected Error", e);
-
-    // } finally {
-    //   oout.close();
-    // }
     
   }
-
 
 }
