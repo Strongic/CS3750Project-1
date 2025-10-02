@@ -10,6 +10,7 @@ import java.security.PrivateKey;
 import java.security.PublicKey;
 import java.security.spec.RSAPrivateKeySpec;
 import java.security.spec.RSAPublicKeySpec;
+import java.util.Scanner;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
 // import javax.management.loading.PrivateClassLoader;
@@ -66,16 +67,32 @@ public class sender {
         return secretKeyReturn;
     }
 
+    public static void main(String[] args) throws Exception {
 
+        // load AES session key
+
+        // load message from user input 
+        Scanner sc = new Scanner(System.in);
+        System.out.print("Input the name of the message file:");
+
+        // append Kxy | M | Kxy
+
+        // write Kxy | M | Kxy to message.kmk
+
+        // apply SHA256 over message.kmk
+
+        // save digest bytes to message.khmac and display in hex to user (let user invert first byte for texting)
+    
+
+
+        
+
+
+    }
 }
     
 
 
-// Ask user for the message filename (M). Do not assume text — read bytes.
-
-// Create message.kmk: write Kxy || M || Kxy to that file (binary).
-
-// Compute SHA-256 over Kxy || M || Kxy, save digest bytes to message.khmac, display in hex. Optionally let user invert first byte for testing.
 
 // AES-encrypt the original message M using Kxy and write ciphertext to message.aescipher. (Use Cipher.update + doFinal pattern; read in blocks).
 
