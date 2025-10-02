@@ -3,11 +3,15 @@ import java.io.BufferedInputStream;
 import java.io.FileInputStream;
 import java.io.ObjectInputStream;
 import java.math.BigInteger;
+import java.nio.file.Files;
+import java.nio.file.Paths;
 import java.security.KeyFactory;
 import java.security.PrivateKey;
 import java.security.PublicKey;
 import java.security.spec.RSAPrivateKeySpec;
 import java.security.spec.RSAPublicKeySpec;
+import javax.crypto.SecretKey;
+import javax.crypto.spec.SecretKeySpec;
 // import javax.management.loading.PrivateClassLoader;
 
 
@@ -42,16 +46,30 @@ public class sender {
     }
 
 
+    // Read secret symmetric Kxy and convert to 16 byte AES key
+    public static SecretKey loadAESKey(String filename) throws Exception {
+        // paths -> creats path name to filename. Files.readAllBytes -> ensures entire file is read into a byte[]
+        // new String object with UTF-8 parameter converts raw byte array from filename to Java String
+        // stores session key into keyString
+        String keyString = new String(Files.readAllBytes(Paths.get(filename)), "UTF-8");
 
+        // ensure the key length is 16 chars (128 bits)
+        if (keyString.length() != 16) {
+            throw new IllegalArgumentException("AES key must be 16 characters. Current key:" + keyString.length());
+        }
 
+        // now that we have the correct key loaded, we need to convert back to raw bytes for proper AES usage
+        byte[] keyBytes = keyString.getBytes("UTF-8");
+
+        // wrap byte string in key spec class that returns the SecretKey Object for the Cipher to use
+        SecretKeySpec secretKeyReturn = new SecretKeySpec(keyBytes, "AES");
+        return secretKeyReturn;
+    }
 
 
 }
     
 
-
-
-// Read symmetric.key (text) or your generated Kxy (16 chars) — convert to 16 byte AES key (UTF-8).
 
 // Ask user for the message filename (M). Do not assume text — read bytes.
 
