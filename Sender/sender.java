@@ -70,10 +70,19 @@ public class sender {
     public static void main(String[] args) throws Exception {
 
         // load AES session key
+        SecretKey Kxy = loadAESKey("./symmetric.key");
+        
 
         // load message from user input 
         Scanner sc = new Scanner(System.in);
         System.out.print("Input the name of the message file:");
+        String messageFileName = sc.nextLine();
+
+        //find and read message
+        byte[] messageBytes = Files.readAllBytes(Paths.get(messageFileName));
+
+        // get session key kxy as bytes
+        byte[] kxyBytes = Kxy.getEncoded();
 
         // append Kxy | M | Kxy
 
