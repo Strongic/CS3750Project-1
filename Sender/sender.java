@@ -78,17 +78,26 @@ public class sender {
         System.out.print("Input the name of the message file:");
         String messageFileName = sc.nextLine();
 
-        //find and read message
+        // find and read message
         byte[] messageBytes = Files.readAllBytes(Paths.get(messageFileName));
 
         // get session key kxy as bytes
         byte[] kxyBytes = Kxy.getEncoded();
 
-        // append Kxy | M | Kxy
+        // initialize byte array for .kmk file
+        byte[] kmk = new byte[kxyBytes.length + messageBytes.length + kxyBytes.length];
+        
+        // append Kxy | M | Kxy -> [kxyBytes][messageBytes][kxyBytes]
+        System.arraycopy(kxyBytes, 0, kmk, 0, kxyBytes.length);
+        System.arraycopy(messageBytes, 0, kmk, kxyBytes.length, messageBytes.length);
+        System.arraycopy(kxyBytes, 0, kmk, kxyBytes.length + messageBytes.length, kxyBytes.length);
 
         // write Kxy | M | Kxy to message.kmk
+        Files.write(Paths.get("message.kmk"), kmk);
 
         // apply SHA256 over message.kmk
+        
+
 
         // save digest bytes to message.khmac and display in hex to user (let user invert first byte for texting)
     
