@@ -5,6 +5,7 @@ import java.io.FileOutputStream;
 import java.io.ObjectInputStream;
 import java.math.BigInteger;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.security.KeyFactory;
 import java.security.MessageDigest;
@@ -98,15 +99,33 @@ public class sender {
 
         // write Kxy | M | Kxy to message.kmk
         Files.write(Paths.get("message.kmk"), kmk);
+        
+
+        // **testing**
+        Path kmkPath = Paths.get("message.kmk");
+        if (Files.exists(kmkPath)) {
+        System.out.println("message.kmk written successfully (" + Files.size(kmkPath) + " bytes)");
+        } else {
+        System.out.println("message.kmk not found!");
+        } 
 
         // apply SHA256 over message.kmk
         MessageDigest sha256 = MessageDigest.getInstance("SHA-256");
+
         byte[] digest = sha256.digest(kmk);
 
         // save digest to message.khmac
         Files.write(Paths.get("message.khmac"), digest);
         
-        // display in hex to user **(let user invert first byte for texting)**
+        // **testing**
+        Path khmacPath = Paths.get("message.khmac");
+        if (Files.exists(khmacPath)) {
+        System.out.println("message.khmac written successfully (" + Files.size(khmacPath) + " bytes)");
+        } else {
+        System.out.println("message.khmac not found!");
+        }
+
+        // display in hex to user **(let user invert first byte for testing)**
         System.out.println("HMAC in hex: ");
         for (byte b : digest) {
             System.out.printf("%02x", b);
@@ -119,27 +138,35 @@ public class sender {
         try(FileInputStream fis = new FileInputStream(messageFileName);
             FileOutputStream fos = new FileOutputStream("message.aescipher")) {
 
-                try (CipherOutputStream cos = new CipherOutputStream(fos, aesCipher)) { // COS automatically calles Cipher.update() for each blcok and Cipher.doFinal() when closed
-                    byte[] buffer = new byte[1024];
-                    int bytesRead;
-                    while ((bytesRead = fis.read(buffer)) != -1) {
-                        cos.write(buffer, 0, bytesRead);
-                    }
+            try (CipherOutputStream cos = new CipherOutputStream(fos, aesCipher)) { // COS automatically calles Cipher.update() for each blcok and Cipher.doFinal() when closed
+                byte[] buffer = new byte[1024];
+                int bytesRead;
+                while ((bytesRead = fis.read(buffer)) != -1) {
+                    cos.write(buffer, 0, bytesRead);
                 }
             }
+        }
+
+        // **testing**
+        Path aescipherPath = Paths.get("message.aescipher");
+        if (Files.exists(aescipherPath)) {
+        System.out.println("message.aescipher written successfully (" + Files.size(aescipherPath) + " bytes)");
+        } else {
+        System.out.println("message.aescipher not found!");
+        } 
 
 
-            // RSA-encrypt the AES session key with receiers (y's) public key
-            PublicKey KyPlus = loadRSAPublicKey("./YPublic.key");
+        // RSA-encrypt the AES session key with receiers (y's) public key
+        PublicKey KyPlus = loadRSAPublicKey("./YPublic.key");
 
-            Cipher rsaCipher = Cipher.getInstance("RSA/ECB/PKCS1Padding");
-            rsaCipher.init(Cipher.ENCRYPT_MODE, KyPlus);
+        Cipher rsaCipher = Cipher.getInstance("RSA/ECB/PKCS1Padding");
+        rsaCipher.init(Cipher.ENCRYPT_MODE, KyPlus);
 
-            // encrypt Kxy using raw bytes
-            byte[] rsaCipherText = rsaCipher.doFinal(Kxy.getEncoded());
+        // encrypt Kxy using raw bytes
+        byte[] rsaCipherText = rsaCipher.doFinal(Kxy.getEncoded());
 
-            // write RSA ciphertext to kxy.rsacipher
-            Files.write(Paths.get("kxy.rsacipher"), rsaCipherText);
+        // write RSA ciphertext to kxy.rsacipher
+        Files.write(Paths.get("kxy.rsacipher"), rsaCipherText);
 
 
         
