@@ -1,19 +1,23 @@
 
 import java.io.BufferedInputStream;
 import java.io.FileInputStream;
+import java.io.FileOutputStream;
 import java.io.ObjectInputStream;
 import java.math.BigInteger;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.security.KeyFactory;
+import java.security.MessageDigest;
 import java.security.PrivateKey;
 import java.security.PublicKey;
 import java.security.spec.RSAPrivateKeySpec;
 import java.security.spec.RSAPublicKeySpec;
 import java.util.Scanner;
+import javax.crypto.Cipher;
+import javax.crypto.CipherOutputStream;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
-// import javax.management.loading.PrivateClassLoader;
+;
 
 
 
@@ -96,23 +100,40 @@ public class sender {
         Files.write(Paths.get("message.kmk"), kmk);
 
         // apply SHA256 over message.kmk
+        MessageDigest sha256 = MessageDigest.getInstance("SHA-256");
+        byte[] digest = sha256.digest(kmk);
+
+        // save digest to message.khmac
+        Files.write(Paths.get("message.khmac"), digest);
         
-
-
-        // save digest bytes to message.khmac and display in hex to user (let user invert first byte for texting)
+        // display in hex to user **(let user invert first byte for texting)**
+        System.out.println("HMAC in hex: ");
+        for (byte b : digest) {
+            System.out.printf("%02x", b);
+        }
+        System.out.println();
     
+        // AES encrypt original message by reading in 1024 byte blocks and then written to message.aescipher
+        Cipher aesCipher = Cipher.getInstance("AES/ECB/PKCS5Padding");
+        aesCipher.init(Cipher.ENCRYPT_MODE, Kxy); // prepares AES cipher with session key
+        try(FileInputStream fis = new FileInputStream(messageFileName);
+            FileOutputStream fos = new FileOutputStream("message.aescipher")) {
+
+                try (CipherOutputStream cos = new CipherOutputStream(fos, aesCipher)) { // COS automatically calles Cipher.update() for each blcok and Cipher.doFinal() when closed
+                    byte[] buffer = new byte[1024];
+                    int bytesRead;
+                    while ((bytesRead = fis.read(buffer)) != -1) {
+                        cos.write(buffer, 0, bytesRead);
+                    }
+                }
+            }
 
 
         
-
-
     }
 }
     
 
-
-
-// AES-encrypt the original message M using Kxy and write ciphertext to message.aescipher. (Use Cipher.update + doFinal pattern; read in blocks).
 
 // RSA-encrypt Kxy with Ky+ using RSA/ECB/PKCS1Padding and save RSA ciphertext into kxy.rsacipher (for 1024-bit RSA this yields 128 bytes).
 
