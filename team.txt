@@ -1,2 +1,3 @@
 Landon Strong
 Zack Valencia 
+Option 3: Digital envelope including keyed hash MAC
