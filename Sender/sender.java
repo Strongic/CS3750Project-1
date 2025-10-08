@@ -126,17 +126,16 @@ public class sender {
 
         // prompt user to invert first byte for testing
         try (Scanner scan = new Scanner(System.in)) {
-            System.out.print("Do you want to invert the 1st byte in SHA256(Kxy||M||Kxy)? (Y or N)");
+            System.out.println("Do you want to invert the 1st byte in SHA256(Kxy||M||Kxy)? (Y or N) ");
             String choice = scan.nextLine().trim().toUpperCase();
         
             if (choice.equals("Y")) {
                 digest[0] = (byte) ~digest[0];
                 System.out.println("The 1st byte has been inverted for testing");
-
-
+                
+            }
             // save digest to message.khmac
             Files.write(Paths.get("message.khmac"), digest);
-            }
         }
 
 
