@@ -80,8 +80,9 @@ public class sender {
 
         // load message from user input 
         Scanner sc = new Scanner(System.in);
-        System.out.print("Input the name of the message file:");
+        System.out.println("Input the name of the message file: ");
         String messageFileName = sc.nextLine();
+        
 
         // find and read message
         byte[] messageBytes = Files.readAllBytes(Paths.get(messageFileName));
@@ -147,11 +148,12 @@ public class sender {
         System.out.println("message.khmac not found!");
         }
 
-        // display digest in hex
-        System.out.println("HMAC in hex:");
-        for (byte b : digest) {
-        System.out.printf("%02x", b);
-        }
+        // display in hex bytes
+        System.out.println("HMAC in hex bytes:");
+            for (int i = 0; i < digest.length; i++) {
+                System.out.printf("%02X ", digest[i]); // uppercase hex with space
+                if ((i + 1) % 16 == 0) System.out.println(); // optional: wrap every 16 bytes for readability
+            }
         System.out.println();
     
         // AES encrypt original message by reading in 1024 byte blocks and then written to message.aescipher
