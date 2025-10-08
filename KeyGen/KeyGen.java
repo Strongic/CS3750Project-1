@@ -48,7 +48,7 @@ public class KeyGen {
   
     // save keys to respective files
     saveKey(xPublicKey, "XPublic.key");
-    saveKey(xPrivateKey, "XPrivate.Key");
+    saveKey(xPrivateKey, "XPrivate.key");
     saveKey(yPublicKey, "YPublic.key");
     saveKey(yPrivateKey, "YPrivate.key");
 
