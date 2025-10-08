@@ -193,6 +193,14 @@ public class sender {
         Files.write(Paths.get("kxy.rsacipher"), rsaCipherText);
 
 
+        // **testing**
+        Path rsaCipherPath = Paths.get("kxy.rsacipher");
+        if (Files.exists(rsaCipherPath)) {
+        System.out.println("kxy.rsacipher written successfully (" + Files.size(rsaCipherPath) + " bytes)");
+        } else {
+        System.out.println("kxy.rsacipher not found!");
+        }
+
         
     }
 }
