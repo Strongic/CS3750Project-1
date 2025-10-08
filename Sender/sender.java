@@ -38,7 +38,7 @@ public class sender {
             return factory.generatePublic(spec); // generates the useable key from the mod/exp grabbed from the files with respective RSA algorithm
         }
     }
-    // Read Private.key (K-) - reconstruct PrivateKey from saved mod
+    // Read Private.key (K−) — reconstruct PrivateKey from saved modulus and exponent
     public static PrivateKey loadRSAPrivateKey(String filename) throws Exception {
 
         try (ObjectInputStream oin = new ObjectInputStream(new BufferedInputStream(new FileInputStream(filename)))) {
@@ -129,14 +129,23 @@ public class sender {
             }
 
 
+            // RSA-encrypt the AES session key with receiers (y's) public key
+            PublicKey KyPlus = loadRSAPublicKey("./YPublic.key");
+
+            Cipher rsaCipher = Cipher.getInstance("RSA/ECB/PKCS1Padding");
+            rsaCipher.init(Cipher.ENCRYPT_MODE, KyPlus);
+
+            // encrypt Kxy using raw bytes
+            byte[] rsaCipherText = rsaCipher.doFinal(Kxy.getEncoded());
+
+            // write RSA ciphertext to kxy.rsacipher
+            Files.write(Paths.get("kxy.rsacipher"), rsaCipherText);
+
+
         
     }
 }
     
-
-
-// RSA-encrypt Kxy with Ky+ using RSA/ECB/PKCS1Padding and save RSA ciphertext into kxy.rsacipher (for 1024-bit RSA this yields 128 bytes).
-
 // Done — copy message.khmac, message.aescipher, and kxy.rsacipher to Receiver for testing.
 
 
