@@ -2,6 +2,7 @@
 import java.io.BufferedInputStream;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
+import java.io.InputStream;
 import java.io.ObjectInputStream;
 import java.math.BigInteger;
 import java.nio.file.Files;
@@ -112,11 +113,34 @@ public class sender {
         // apply SHA256 over message.kmk
         MessageDigest sha256 = MessageDigest.getInstance("SHA-256");
 
-        byte[] digest = sha256.digest(kmk);
+        // read message.kmk piece by piece and update hash
+        try (InputStream in = new BufferedInputStream(new FileInputStream("message.kmk"))) {
+            byte[] buffer = new byte[1024];
+            int bytesRead;
+            while ((bytesRead = in.read(buffer)) != -1) {
+                sha256.update(buffer, 0, bytesRead);
+            }
 
-        // save digest to message.khmac
-        Files.write(Paths.get("message.khmac"), digest);
+        }
+
+        byte[] digest = sha256.digest();
+
+        // prompt user to invert first byte for testing
+        try (Scanner scan = new Scanner(System.in)) {
+            System.out.print("Do you want to invert the 1st byte in SHA256(Kxy||M||Kxy)? (Y or N)");
+            String choice = scan.nextLine().trim().toUpperCase();
         
+            if (choice.equals("Y")) {
+                digest[0] = (byte) ~digest[0];
+                System.out.println("The 1st byte has been inverted for testing");
+
+
+            // save digest to message.khmac
+            Files.write(Paths.get("message.khmac"), digest);
+            }
+        }
+
+
         // **testing**
         Path khmacPath = Paths.get("message.khmac");
         if (Files.exists(khmacPath)) {
@@ -125,10 +149,10 @@ public class sender {
         System.out.println("message.khmac not found!");
         }
 
-        // display in hex to user **(let user invert first byte for testing)**
-        System.out.println("HMAC in hex: ");
+        // display digest in hex
+        System.out.println("HMAC in hex:");
         for (byte b : digest) {
-            System.out.printf("%02x", b);
+        System.out.printf("%02x", b);
         }
         System.out.println();
     
