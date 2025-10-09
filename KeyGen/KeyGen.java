@@ -1,4 +1,3 @@
-
 /*
 Objective-
   1. Create a pair of RSA public and private keys for X, Kx+ and Kx–
@@ -8,7 +7,6 @@ Objective-
   4. Take a 16-character user input from the keyboard and save this 16-character string to a file named “symmetric.key”. This
     string’s 128-bit UTF-8 encoding will be used as the 128-bit AES symmetric key, Kxy, in your application.
  */
-
 
 import java.io.*;
 import java.math.BigInteger;
@@ -24,11 +22,8 @@ import java.security.spec.RSAPublicKeySpec;
 import java.util.Scanner;
 
 
-
 public class KeyGen {
     public static void main(String[] args) throws Exception{
-
-
 
     // Generate RSA keys
     SecureRandom random = new SecureRandom();
@@ -73,9 +68,9 @@ public class KeyGen {
         fw.write(symmetricKey);
       }
 
-      }
-
     }
+
+  }
   
   // we might be "saving the key" but we are actually saving the modulus and exponent that describes the key
   public static void saveKey(Key key, String fileName) throws Exception {
@@ -90,7 +85,6 @@ public class KeyGen {
       RSAPrivateKeySpec privSpec = factory.getKeySpec(key, RSAPrivateKeySpec.class);
       saveToFile(fileName, privSpec.getModulus(), privSpec.getPrivateExponent());
     }
-
     
   }
 

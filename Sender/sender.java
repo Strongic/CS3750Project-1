@@ -1,3 +1,4 @@
+// Objective: Calculate SHA256 (Kxy || M || Kxy), AES-En Kxy(M), and AES-En Kxy+(M)
 
 import java.io.BufferedInputStream;
 import java.io.FileInputStream;
@@ -20,9 +21,6 @@ import javax.crypto.CipherOutputStream;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
 
-
-
-// Objective: Calculate SHA256 (Kxy || M || Kxy), AES-En Kxy(M), and AES-En Kxy+(M)
 
 public class sender {
 
@@ -51,7 +49,6 @@ public class sender {
         }
     }
 
-
     // Read secret symmetric Kxy and convert to 16 byte AES key
     public static SecretKey loadAESKey(String filename) throws Exception {
         // paths -> creats path name to filename. Files.readAllBytes -> ensures entire file is read into a byte[]
@@ -77,13 +74,11 @@ public class sender {
         // load AES session key
         SecretKey Kxy = loadAESKey("./symmetric.key");
         
-
         // load message from user input 
         Scanner sc = new Scanner(System.in);
         System.out.println("Input the name of the message file: ");
         String messageFileName = sc.nextLine();
         
-
         // find and read message
         byte[] messageBytes = Files.readAllBytes(Paths.get(messageFileName));
 
@@ -152,7 +147,6 @@ public class sender {
         System.out.println("HMAC in hex bytes:");
             for (int i = 0; i < digest.length; i++) {
                 System.out.printf("%02X ", digest[i]); // uppercase hex with space
-                if ((i + 1) % 16 == 0) System.out.println(); // optional: wrap every 16 bytes for readability
             }
         System.out.println();
     
@@ -179,7 +173,6 @@ public class sender {
         System.out.println("message.aescipher not found!");
         } 
 
-
         // RSA-encrypt the AES session key with receiers (y's) public key
         PublicKey KyPlus = loadRSAPublicKey("./YPublic.key");
 
@@ -192,7 +185,6 @@ public class sender {
         // write RSA ciphertext to kxy.rsacipher
         Files.write(Paths.get("kxy.rsacipher"), rsaCipherText);
 
-
         // **testing**
         Path rsaCipherPath = Paths.get("kxy.rsacipher");
         if (Files.exists(rsaCipherPath)) {
@@ -200,13 +192,7 @@ public class sender {
         } else {
         System.out.println("kxy.rsacipher not found!");
         }
-
-        
     }
 }
     
 // Done — copy message.khmac, message.aescipher, and kxy.rsacipher to Receiver for testing.
-
-
-
-
